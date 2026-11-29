@@ -1,0 +1,70 @@
+name: Publicar calendario
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '7,37 3 29-30 11 *'
+    - cron: '7,37 3 1-25 12 *'
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Preparar solo las sorpresas liberadas
+        env:
+          CALENDARIO_PRIVADO: ${{ secrets.CALENDARIO_PRIVADO }}
+        run: |
+          python3 - <<'PY'
+          import base64
+          import datetime
+          import json
+          import os
+          import pathlib
+          import shutil
+          import zoneinfo
+
+          today = datetime.datetime.now(zoneinfo.ZoneInfo("America/Argentina/Buenos_Aires")).date()
+          start = datetime.date(2026, 11, 29)
+          try:
+              payload = json.loads(base64.b64decode(os.environ["CALENDARIO_PRIVADO"], validate=True))
+              if not isinstance(payload, list) or len(payload) != 27:
+                  raise ValueError()
+              if any(not isinstance(item, list) or not item or not isinstance(item[0], str) for item in payload):
+                  raise ValueError()
+          except Exception:
+              raise SystemExit("El secreto CALENDARIO_PRIVADO está vacío o es inválido.") from None
+
+          output = pathlib.Path("_site")
+          output.mkdir()
+          for filename in ("index.html", "estilos.css", "calendario.js", "calendario.png"):
+              shutil.copyfile(filename, output / filename)
+
+          visible = {}
+          for index, surprise in enumerate(payload):
+              day = start + datetime.timedelta(days=index)
+              if day <= today:
+                  visible[day.isoformat()] = surprise
+
+          (output / "sorpresas.json").write_text(json.dumps(visible, ensure_ascii=False), encoding="utf-8")
+          print(f"Sorpresas liberadas: {len(visible)}.")
+          PY
+      - name: Preparar artefacto público
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+      - name: Publicar en GitHub Pages
+        id: pages
+        uses: actions/deploy-pages@v4
