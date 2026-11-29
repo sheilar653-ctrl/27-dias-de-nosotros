@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>27 días de nosotros</title>
+  <meta name="description" content="Un calendario de adviento para abrir juntos, del 29 de noviembre al 25 de diciembre.">
+  <link rel="stylesheet" href="estilos.css">
+  <script src="calendario.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="frame top-inner"><span class="brand"><span aria-hidden="true">♥</span> Para vos</span><span>29 nov – 25 dic · 2026</span></div>
+  </header>
+  <main class="frame">
+    <section class="hero" aria-labelledby="titulo">
+      <div class="intro">
+        <h1 id="titulo">27 días<br><em>de nosotros</em></h1>
+        <p>Una sorpresa por día, desde acá hasta Navidad.</p>
+      </div>
+      <div class="hero-right">
+        <span class="spark spark-one" aria-hidden="true">✦</span>
+        <span class="spark spark-two" aria-hidden="true">✧</span>
+        <span class="spark spark-three" aria-hidden="true">✦</span>
+        <button id="hoy" class="hero-button" type="button" hidden>
+          <img src="calendario.png" alt="" width="418" height="381">
+          <span id="numero-hoy" class="paper"></span>
+        </button>
+        <span id="etiqueta-hoy" class="hero-label"></span>
+      </div>
+    </section>
+    <section class="days" aria-labelledby="dias-titulo">
+      <div class="section-title">
+        <h2 id="dias-titulo">Abrí una ventanita</h2>
+        <span id="progreso"></span>
+      </div>
+      <div id="grilla" class="grid"></div>
+    </section>
+  </main>
+  <dialog id="sorpresa" aria-labelledby="sorpresa-titulo">
+    <div class="dialog-inner">
+      <button class="close" type="button" aria-label="Cerrar" autofocus>×</button>
+      <p id="sorpresa-fecha" class="dialog-date"></p>
+      <h2 id="sorpresa-titulo"></h2>
+      <p id="sorpresa-texto" class="dialog-text"></p>
+      <div id="sorpresa-accion" hidden>
+        <p id="indicacion"></p>
+        <button type="button" id="copiar" class="primary">Copiar mensaje</button>
+        <label for="mensaje" id="mensaje-label" hidden>Seleccioná el mensaje y copialo</label>
+        <textarea id="mensaje" rows="2" readonly hidden></textarea>
+        <p id="aviso" role="status"></p>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>
