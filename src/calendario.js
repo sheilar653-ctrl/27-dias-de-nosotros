@@ -9,6 +9,8 @@ const argentinaDate = new Intl.DateTimeFormat("sv-SE", {
   timeZone: timezone, year: "numeric", month: "2-digit", day: "2-digit"
 });
 
+const redeemedDates = new Set(["2026-12-01"]);
+
 const days = Array.from({ length: totalDays }, (_, index) => {
   const date = calendarDate(index);
   return {
@@ -67,11 +69,13 @@ function makeCalendar() {
 
 function makeDoor(day) {
   const unlocked = isReleased(day);
+  const used = unlocked && redeemedDates.has(day.key);
   const button = document.createElement("button");
   button.type = "button";
   button.className = unlocked ? "door is-open" : "door";
   button.dataset.date = day.key;
-  button.setAttribute("aria-label", day.label + (unlocked ? ", disponible" : ", bloqueado"));
+  const status = used ? ", usado" : (unlocked ? ", disponible" : ", bloqueado");
+  button.setAttribute("aria-label", day.label + status);
   if (day.key === currentDate) button.setAttribute("aria-current", "date");
   button.innerHTML =
     '<span class="mini" aria-hidden="true">' +
@@ -79,7 +83,7 @@ function makeDoor(day) {
     '<span class="paper"></span></span><span class="month" aria-hidden="true"></span>' +
     (unlocked ? "" : '<span class="lock" aria-hidden="true"></span>');
   button.querySelector(".paper").textContent = day.number;
-  button.querySelector(".month").textContent = day.month;
+  button.querySelector(".month").textContent = used ? day.month + " · Usado" : day.month;
   return button;
 }
 
@@ -160,10 +164,11 @@ function openDay(key) {
 
 function showDay(day) {
   const unlocked = isReleased(day);
+  const used = unlocked && redeemedDates.has(day.key);
   const [gift, description, message, activity] = unlocked ? released.get(day.key) : [];
   const awaitingPublication = !unlocked && Date.now() >= day.cutoff;
   const finalGift = unlocked && day === days.at(-1);
-  get("sorpresa-fecha").textContent = day.label;
+  get("sorpresa-fecha").textContent = used ? day.label + " · Cupón usado" : day.label;
   get("sorpresa-fecha").hidden = finalGift;
   title.dataset.state = unlocked ? "available" : "locked";
   title.textContent = unlocked ? gift : "Todavía falta un poquito";
@@ -173,7 +178,7 @@ function showDay(day) {
       ? "Estamos abriendo la ventanita. Se va a actualizar sola."
       : "Esta ventanita se abre el " + day.label + " a las " + openingLabel + ", hora argentina.";
   details.hidden = !details.textContent;
-  selectedMessage = message ?? "";
+  selectedMessage = used ? "" : (message ?? "");
   action.hidden = !selectedMessage;
   get("indicacion").textContent = message && !activity
     ? "Guardalo y canjealo una vez por chat. Podés mandarme una captura o copiar este mensaje."
