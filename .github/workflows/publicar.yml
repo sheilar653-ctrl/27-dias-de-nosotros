@@ -1,5 +1,8 @@
 name: Publicar calendario
 on:
+  push:
+    branches: [main]
+    paths: [calendario.js]
   workflow_dispatch:
   schedule:
     - cron: '7,37 3 29-30 11 *'
