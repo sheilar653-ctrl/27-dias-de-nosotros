@@ -9,7 +9,7 @@ const argentinaDate = new Intl.DateTimeFormat("sv-SE", {
   timeZone: timezone, year: "numeric", month: "2-digit", day: "2-digit"
 });
 
-const redeemedDates = new Set(["2026-11-29", "2026-12-01", "2026-12-04", "2026-12-06", "2026-12-07", "2026-12-12"]);
+const redeemedDates = new Set(["2026-11-29", "2026-12-01", "2026-12-04", "2026-12-06", "2026-12-07", "2026-12-14"]);
 
 const days = Array.from({ length: totalDays }, (_, index) => {
   const date = calendarDate(index);
